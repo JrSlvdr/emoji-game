@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Click the Emoji Game</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        height: 100vh;
+        background: linear-gradient(to right, #6dd5ed, #2193b0);
+        overflow: hidden;
+        text-align: center;
+    }
+
+    h1 {
+        color: white;
+        margin-top: 15px;
+    }
+
+    #topInfo {
+        color: white;
+        font-size: 18px;
+    }
+
+    #toggleBtn {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        background: #111827;
+        color: white;
+        cursor: pointer;
+    }
+
+    #panel {
+        display: none;
+        background: white;
+        width: 260px;
+        padding: 20px;
+        border-radius: 15px;
+        margin: 15px auto;
+    }
+
+    button, select {
+        padding: 8px;
+        margin: 5px;
+        border-radius: 8px;
+        border: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    button {
+        background-color: #4f46e5;
+        color: white;
+    }
+
+    button:hover {
+        background-color: #3730a3;
+    }
+
+    #emoji {
+        position: absolute;
+        font-size: 60px;
+        cursor: pointer;
+        user-select: none;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Click the Emoji Game</h1>
+
+<div id="topInfo">
+    <span id="liveScore">Score: 0</span> |
+    <span id="liveTimer">Time Left: 0s</span>
+</div>
+
+<button id="toggleBtn" onclick="togglePanel()">☰ Controls</button>
+
+<div id="panel">
+    <p><strong>High Score:</strong> <span id="highScore">0</span></p>
+
+    <select id="difficulty">
+        <option value="">Select Difficulty</option>
+        <option value="easy">Easy (5 min)</option>
+        <option value="medium">Medium (3 min)</option>
+        <option value="hard">Hard (1 min)</option>
+    </select>
+    <br>
+
+    <button onclick="startGame()">Start</button>
+    <button onclick="pauseGame()">Pause</button>
+    <button onclick="stopGame()">Stop</button>
+</div>
+
+<div id="emoji" onclick="hitEmoji()">😀</div>
+
+<script>
+    let score = 0;
+    let highScore = 0;
+    let timeLeft = 0;
+    let gameTimer = null;
+    let moveTimer = null;
+    let speed = 1000;
+    let paused = false;
+
+    const emojis = ["😀","😂","😎","🤯","🥶","🔥","👻","🤡","🐸","🍕","🚀"];
+
+    function togglePanel() {
+        let panel = document.getElementById("panel");
+        panel.style.display = panel.style.display === "none" ? "block" : "none";
+    }
+
+    function startGame() {
+        let diff = document.getElementById("difficulty").value;
+
+        if (diff === "") {
+            alert("Please select a difficulty!");
+            return;
+        }
+
+        document.getElementById("panel").style.display = "none";
+
+        if (paused) {
+            paused = false;
+            gameTimer = setInterval(countDown, 1000);
+            moveTimer = setInterval(moveEmoji, speed);
+            return;
+        }
+
+        score = 0;
+
+        if (diff === "easy") {
+            timeLeft = 300;
+            speed = 1800;
+        } else if (diff === "medium") {
+            timeLeft = 180;
+            speed = 1200;
+        } else {
+            timeLeft = 60;
+            speed = 600;
+        }
+
+        updateLiveInfo();
+
+        clearInterval(gameTimer);
+        clearInterval(moveTimer);
+
+        gameTimer = setInterval(countDown, 1000);
+        moveTimer = setInterval(moveEmoji, speed);
+
+        moveEmoji();
+    }
+
+    function pauseGame() {
+        clearInterval(gameTimer);
+        clearInterval(moveTimer);
+        paused = true;
+    }
+
+    function stopGame() {
+        clearInterval(gameTimer);
+        clearInterval(moveTimer);
+        paused = false;
+
+        if (score > highScore) {
+            highScore = score;
+            document.getElementById("highScore").innerText = highScore;
+            document.getElementById("emoji").style.left = "50%";
+            document.getElementById("emoji").style.top = "50%";
+            document.getElementById("emoji").style.transform = "translate(-50%, -50%)";
+
+        }
+
+        score = 0;
+        timeLeft = 0;
+        updateLiveInfo();
+    }
+
+    function countDown() {
+        if (timeLeft > 0) {
+            timeLeft--;
+            updateLiveInfo();
+        } else {
+            stopGame();
+            alert("⏰ Time's up! Final Score: " + score);
+        }
+    }
+
+    function hitEmoji() {
+    if (paused || timeLeft <= 0) return;
+        score++;
+        updateLiveInfo();
+        moveEmoji();
+    }
+
+    function moveEmoji() {
+        let emoji = document.getElementById("emoji");
+
+        let x = Math.random() * (window.innerWidth - 80);
+        let y = Math.random() * (window.innerHeight - 80);
+
+        emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+        emoji.style.left = x + "px";
+        emoji.style.top = y + "px";
+    }
+
+    function updateLiveInfo() {
+        document.getElementById("liveScore").innerText = "Score: " + score;
+        document.getElementById("liveTimer").innerText = "Time Left: " + timeLeft + "s";
+    }
+</script>
+
+</body>
+</html>
